@@ -3,7 +3,7 @@ on: workflow_dispatch
 
 jobs:
   macos:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - name: Start macOS VNC
         uses: Gabriel439/haskell-nix/.github/actions/macos-vnc@main
