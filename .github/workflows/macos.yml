@@ -1,16 +1,16 @@
-name: macOS VM
+name: macOS GUI (VNC)
 on: workflow_dispatch
 
 jobs:
-  build:
+  vnc:
     runs-on: macos-latest
     steps:
-      - name: Setup tmate session
-        uses: mxschmitt/action-tmate@v3
-        with:
-          limit-access-to-actor: true
-
-      - name: Run a multi-line script
+      - name: Setup VNC & Tunnel
+        env:
+          VNC_PASS: ${{ secrets.VNC_PASSWORD }}
         run: |
-          echo Add other actions to build,
-          echo test, and deploy your project.
+          sudo dscl . -passwd /Users/runner "$VNC_PASS"
+          brew install cloudflared
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -users runner -privs -all -restart -agent -menu
+          cloudflared tunnel --url tcp://localhost:5900
+
