@@ -1,16 +1,9 @@
-name: macOS GUI (VNC)
+name: Easy Mac VNC
 on: workflow_dispatch
 
 jobs:
-  vnc:
-    runs-on: macos-latest
+  macos:
+    runs-on: macos-14
     steps:
-      - name: Setup VNC & Tunnel
-        env:
-          VNC_PASS: ${{ secrets.VNC_PASSWORD }}
-        run: |
-          sudo dscl . -passwd /Users/runner "$VNC_PASS"
-          brew install cloudflared
-          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -users runner -privs -all -restart -agent -menu
-          cloudflared tunnel --url tcp://localhost:5900
-
+      - name: Start macOS VNC
+        uses: Gabriel439/haskell-nix/.github/actions/macos-vnc@main
