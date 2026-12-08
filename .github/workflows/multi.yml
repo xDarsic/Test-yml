@@ -51,10 +51,10 @@ jobs:
           vncserver :1 -geometry 1280x800 -depth 24
 
       - name: Start Ngrok Tunnel
-        uses: ngrok/ngrok-action@v1
-        with:
-          auth-token: ${{ secrets.NGROK_AUTHTOKEN }}
-          args: tcp 5901 --log=stdout
+        run: |
+          sudo snap install ngrok
+          ngrok config add-authtoken ${{ secrets.NGROK_AUTHTOKEN }}
+          ngrok tcp 5901 --log=stdout
 
   windows:
     if: ${{ github.event.inputs.os == 'windows' }}
@@ -66,8 +66,8 @@ jobs:
           Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
           net user runneradmin "${{ secrets.VNC_PASSWORD }}"
 
-      - name: Start Ngrok Tunnel
-        uses: ngrok/ngrok-action@v1
-        with:
-          auth-token: ${{ secrets.NGROK_AUTHTOKEN }}
-          args: tcp 3389 --log=stdout
+      - name: Install & Run Ngrok
+        run: |
+          choco install ngrok -y
+          ngrok config add-authtoken ${{ secrets.NGROK_AUTHTOKEN }}
+          ngrok tcp 3389 --log=stdout
