@@ -47,17 +47,17 @@ jobs:
           open("app/icon.icns", "wb").write(icns)
           EOF
 
-      - name: Build Linux x64
-        run: npx nwbuild --mode=build --glob=false --platform=linux --arch=x64 --flavor=normal --outDir=dist ./app
+      - name: Build Linux
+        run: npx nwbuild --platform=linux --arch=x64 --outDir=dist ./app
 
-      - name: Build Windows x64
-        run: npx nwbuild --mode=build --glob=false --platform=win --arch=x64 --flavor=normal --app.icon=./app/icon.ico --outDir=dist ./app
+      - name: Build Windows
+        run: npx nwbuild --platform=win --arch=x64 --outDir=dist ./app
 
-      - name: Build macOS x64 (Intel)
-        run: npx nwbuild --mode=build --glob=false --platform=osx --arch=x64 --flavor=normal --app.icon=./app/icon.icns --outDir=dist ./app
+      - name: Build macOS Intel
+        run: npx nwbuild --platform=osx --arch=x64 --outDir=dist ./app
 
-      - name: Build macOS arm64 (Apple Silicon)
-        run: npx nwbuild --mode=build --glob=false --platform=osx --arch=arm64 --flavor=normal --app.icon=./app/icon.icns --outDir=dist-arm ./app
+      - name: Build macOS Apple Silicon
+        run: npx nwbuild --platform=osx --arch=arm64 --outDir=dist-arm ./app
 
       - uses: actions/upload-artifact@v4
         with:
