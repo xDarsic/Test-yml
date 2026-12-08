@@ -1,0 +1,75 @@
+#name: Easy Mac VNC
+#on: workflow_dispatch
+#
+#jobs:
+#  macos:
+#    runs-on: macos-latest
+#    steps:
+#      - name: Start macOS VNC
+#        uses: Gabriel439/haskell-nix/.github/actions/macos-vnc@main
+#
+name: Multi-OS Remote Desktop
+on:
+  workflow_dispatch:
+    inputs:
+      os:
+        description: 'Выберите ОС'
+        required: true
+        default: 'macos'
+        type: choice
+        options:
+          - macos
+          - linux
+          - windows
+
+jobs:
+  macos:
+    if: ${{ github.event.inputs.os == 'macos' }}
+    runs-on: macos-latest
+    steps:
+      - name: Start macOS VNC
+        uses: Gabriel439/haskell-nix/.github/actions/macos-vnc@main
+
+  linux:
+    if: ${{ github.event.inputs.os == 'linux' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Desktop & VNC
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xfce4 xfce4-goodies tightvncserver dbus-x11
+          mkdir -p ~/.vnc
+          echo "${{ secrets.VNC_PASSWORD }}" | vncpasswd -f > ~/.vnc/passwd
+          chmod 600 ~/.vnc/passwd
+          cat << 'EOF' > ~/.vnc/xstartup
+          #!/bin/sh
+          unset SESSION_MANAGER
+          unset DBUS_SESSION_BUS_ADDRESS
+          exec startxfce4
+          EOF
+          chmod +x ~/.vnc/xstartup
+          vncserver :1 -geometry 1280x800 -depth 24
+
+      - name: Start Ngrok Tunnel
+        run: |
+          curl -sSL https://amazonaws.com | sudo tee /etc/apt/trusted.gpg.d/ngrok.asc >/dev/null
+          echo "deb https://amazonaws.com buster main" | sudo tee /etc/apt/sources.list.d/ngrok.list
+          sudo apt-get update && sudo apt-get install -y ngrok
+          ngrok config add-authtoken ${{ secrets.NGROK_AUTHTOKEN }}
+          ngrok tcp 5901 --log=stdout
+
+  windows:
+    if: ${{ github.event.inputs.os == 'windows' }}
+    runs-on: windows-latest
+    steps:
+      - name: Enable RDP & Create User
+        run: |
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -name "fDenyTSConnections" -value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+          net user runneradmin "${{ secrets.VNC_PASSWORD }}"
+
+      - name: Install & Run Ngrok
+        run: |
+          choco install ngrok -y
+          ngrok config add-authtoken ${{ secrets.NGROK_AUTHTOKEN }}
+          ngrok tcp 3389 --log=stdout
