@@ -1,9 +1,51 @@
-name: Easy Mac VNC
-on: workflow_dispatch
+#name: Easy Mac VNC
+#on: workflow_dispatch
+#
+#jobs:
+#  macos:
+#    runs-on: macos-latest
+#    steps:
+#      - name: Start macOS VNC
+#        uses: Gabriel439/haskell-nix/.github/actions/macos-vnc@main
+#
+name: Multi-OS Remote Desktop
+on:
+  workflow_dispatch:
+    inputs:
+      os:
+        description: 'Выберите ОС'
+        required: true
+        default: 'macos'
+        type: choice
+        options:
+          - macos
+          - linux
+          - windows
 
 jobs:
   macos:
+    if: ${{ github.event.inputs.os == 'macos' }}
     runs-on: macos-latest
     steps:
       - name: Start macOS VNC
         uses: Gabriel439/haskell-nix/.github/actions/macos-vnc@main
+
+  linux:
+    if: ${{ github.event.inputs.os == 'linux' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start Ubuntu Desktop + VNC
+        uses: nelsonjchen/gh-action-ubuntu-vnc@main
+        with:
+          ngrok_authtoken: ${{ secrets.NGROK_AUTHTOKEN }}
+          vnc_password: ${{ secrets.VNC_PASSWORD }}
+
+  windows:
+    if: ${{ github.event.inputs.os == 'windows' }}
+    runs-on: windows-latest
+    steps:
+      - name: Enable RDP via Ngrok
+        uses: nelsonjchen/gh-action-windows-rdp@main
+        with:
+          ngrok_authtoken: ${{ secrets.NGROK_AUTHTOKEN }}
+          windows_password: ${{ secrets.VNC_PASSWORD }}
