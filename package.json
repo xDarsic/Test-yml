@@ -12,5 +12,14 @@
   },
   "devDependencies": {
     "nw-builder": "^4"
+  },
+  "nwbuild": {
+    "mode": "build",
+    "glob": false,
+    "flavor": "normal",
+    "app": {
+      "icon": "./icon.ico",
+      "LSApplicationCategoryType": "public.app-category.utilities"
+    }
   }
 }
