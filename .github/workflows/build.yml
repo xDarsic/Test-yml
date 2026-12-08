@@ -17,17 +17,23 @@ jobs:
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
+      # разводим исходник и выход по разным папкам
+      - name: Prepare app dir
+        run: |
+          mkdir -p app
+          rsync -a --exclude 'app' --exclude 'dist' --exclude 'dist-arm' --exclude 'node_modules' --exclude '.git' ./ ./app/
+
       - name: Build Linux x64
-        run: npx nwbuild --mode=build --glob=false --platform=linux --arch=x64 --flavor=normal --outDir=dist .
+        run: npx nwbuild --mode=build --glob=false --platform=linux --arch=x64 --flavor=normal --outDir=dist ./app
 
       - name: Build Windows x64
-        run: npx nwbuild --mode=build --glob=false --platform=win --arch=x64 --flavor=normal --outDir=dist .
+        run: npx nwbuild --mode=build --glob=false --platform=win --arch=x64 --flavor=normal --outDir=dist ./app
 
       - name: Build macOS x64 (Intel)
-        run: npx nwbuild --mode=build --glob=false --platform=osx --arch=x64 --flavor=normal --outDir=dist .
+        run: npx nwbuild --mode=build --glob=false --platform=osx --arch=x64 --flavor=normal --outDir=dist ./app
 
       - name: Build macOS arm64 (Apple Silicon)
-        run: npx nwbuild --mode=build --glob=false --platform=osx --arch=arm64 --flavor=normal --outDir=dist-arm .
+        run: npx nwbuild --mode=build --glob=false --platform=osx --arch=arm64 --flavor=normal --outDir=dist-arm ./app
 
       - uses: actions/upload-artifact@v4
         with:
