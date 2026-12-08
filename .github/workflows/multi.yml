@@ -52,9 +52,8 @@ jobs:
 
       - name: Start Ngrok Tunnel
         run: |
-          curl -sSL https://amazonaws.com | sudo tee /etc/apt/trusted.gpg.d/ngrok.asc >/dev/null
-          echo "deb https://amazonaws.com buster main" | sudo tee /etc/apt/sources.list.d/ngrok.list
-          sudo apt-get update && sudo apt-get install -y ngrok
+          curl -sSL https://equinox.io -o ngrok.tgz
+          sudo tar -xvzf ngrok.tgz -C /usr/local/bin
           ngrok config add-authtoken ${{ secrets.NGROK_AUTHTOKEN }}
           ngrok tcp 5901 --log=stdout
 
