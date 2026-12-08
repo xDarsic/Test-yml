@@ -1,0 +1,31 @@
+name: Build NW.js
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install deps
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Build all platforms (x64)
+        run: npx nwbuild --mode=build --platform=linux,win,osx --arch=x64 --flavor=normal --outDir=dist .
+
+      - name: Build macOS arm64
+        run: npx nwbuild --mode=build --platform=osx --arch=arm64 --flavor=normal --outDir=dist-arm .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nwjs-builds
+          path: |
+            dist/**
+            dist-arm/**
