@@ -17,23 +17,27 @@ jobs:
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
-      # разводим исходник и выход по разным папкам
       - name: Prepare app dir
         run: |
           mkdir -p app
           rsync -a --exclude 'app' --exclude 'dist' --exclude 'dist-arm' --exclude 'node_modules' --exclude '.git' ./ ./app/
 
+      # иконка-заглушка (синий квадрат 256x256), потом заменишь на свою
+      - name: Create placeholder icon
+        run: |
+          echo "iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAIAAADTED8xAAACv0lEQVR4nO3TQQEAEADAQASRU1hhxPDYXYJ9Nve5A6rW7wD4yQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSHvdswNyo4/UwwAAAABJRU5ErkJggg==" | base64 -d > app/icon.png
+
       - name: Build Linux x64
         run: npx nwbuild --mode=build --glob=false --platform=linux --arch=x64 --flavor=normal --outDir=dist ./app
 
       - name: Build Windows x64
-        run: npx nwbuild --mode=build --glob=false --platform=win --arch=x64 --flavor=normal --outDir=dist ./app
+        run: npx nwbuild --mode=build --glob=false --platform=win --arch=x64 --flavor=normal --icon=./app/icon.png --outDir=dist ./app
 
       - name: Build macOS x64 (Intel)
-        run: npx nwbuild --mode=build --glob=false --platform=osx --arch=x64 --flavor=normal --outDir=dist ./app
+        run: npx nwbuild --mode=build --glob=false --platform=osx --arch=x64 --flavor=normal --icon=./app/icon.png --outDir=dist ./app
 
       - name: Build macOS arm64 (Apple Silicon)
-        run: npx nwbuild --mode=build --glob=false --platform=osx --arch=arm64 --flavor=normal --outDir=dist-arm ./app
+        run: npx nwbuild --mode=build --glob=false --platform=osx --arch=arm64 --flavor=normal --icon=./app/icon.png --outDir=dist-arm ./app
 
       - uses: actions/upload-artifact@v4
         with:
