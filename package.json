@@ -1,0 +1,16 @@
+{
+  "name": "nw-app",
+  "main": "index.html",
+  "version": "0.1.0",
+  "window": {
+    "title": "NW App",
+    "width": 1024,
+    "height": 768
+  },
+  "scripts": {
+    "build": "nwbuild --mode=build --platform=linux,win,osx --arch=x64 --flavor=normal --outDir=dist ."
+  },
+  "devDependencies": {
+    "nw-builder": "^4"
+  }
+}
